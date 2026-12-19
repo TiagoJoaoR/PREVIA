@@ -7,3 +7,8 @@ dist/
 *.frag
 .playwright-mcp/
 ifcMCP/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
