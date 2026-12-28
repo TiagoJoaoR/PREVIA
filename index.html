@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRÉVIA — Plataforma BIM 4D Preditiva, Look-Ahead &amp; Checklists IA | EBPÓS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f7f7f8; --ink: #0a0a0a; --ink2: #1f2937;
+      --muted: #5b6472; --line: #e4e6ea; --crimson: #e13b47;
+      --crimson-soft: rgba(225, 59, 71, 0.08); --green: #15803d; --blue: #0284c7; --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 14px; -webkit-font-smoothing: antialiased; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .top-stripe { display: flex; height: 4px; width: 100%; }
+    .top-stripe-dark { flex: 0 0 78%; background: var(--ink); }
+    .top-stripe-red { flex: 1; background: var(--crimson); }
+    .topbar { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 24px; }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-bar { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand-name { font-size: 0.9rem; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-sep { width: 1px; height: 18px; background: var(--line); }
+    .brand-portal { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
+    .nav-links a { color: var(--ink2); text-decoration: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 8px; border-bottom: 2px solid transparent; }
+    .nav-links a:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; }
+    header.hero { padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 24px; }
+    .eyebrow { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--crimson); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content: ""; display: inline-block; width: 20px; height: 2px; background: var(--crimson); }
+    .hero h1 { margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.6rem); font-weight: 900; line-height: 1.0; letter-spacing: -0.035em; text-transform: uppercase; }
+    .hero h1 .accent { color: var(--crimson); }
+    .hero-sub { margin: 12px 0 0; max-width: 840px; color: var(--muted); font-size: 0.94rem; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { border: 1px solid var(--line); padding: 14px 16px; border-left: 3px solid var(--ink); }
+    .kpi.accent { border-left-color: var(--crimson); }
+    .kpi-l { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .kpi-v { font-size: 1.4rem; font-weight: 900; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid var(--line); background: #fff; margin-bottom: 20px; }
+    .panel-head { padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .panel-title { font-size: 0.74rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; }
+
+    canvas { width: 100%; height: auto; display: block; background: #0f172a; border-bottom: 1px solid var(--line); }
+    .badge { display: inline-block; padding: 2px 7px; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; border: 1px solid var(--line); }
+    .badge.done { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; }
+    .badge.active { background: #f0f9ff; color: var(--blue); border-color: #bae6fd; }
+    .badge.blocked { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson); }
+    .badge.plan { background: var(--surface); color: var(--muted); }
+
+    .task-row { padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: 0.12s; }
+    .task-row:hover { background: var(--surface); }
+    .task-row.sel { background: var(--crimson-soft); border-left: 3px solid var(--crimson); }
+    .btn-sm { background: #fff; border: 1px solid var(--ink); padding: 4px 9px; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+    .btn-sm:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+    footer { margin-top: 44px; border-top: 2px solid var(--ink); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"><div class="top-stripe-dark"></div><div class="top-stripe-red"></div></div>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a href="https://tiagojoaor.github.io/" class="brand-bar">
+        <span class="brand-name">Tiago Rodrigues</span>
+        <span class="brand-sep"></span>
+        <span class="brand-portal">PRÉVIA · BIM 4D &amp; Look-Ahead IA</span>
+      </a>
+      <div class="nav-links">
+        <a href="https://tiagojoaor.github.io/">← Portfólio</a>
+        <a href="https://github.com/TiagoJoaoR/PREVIA" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">BIM 4D, Last Planner System &amp; IA Generativa · Pós-Graduação EBPÓS</div>
+      <h1>PRÉVIA · Planeamento <span class="accent">BIM 4D</span> Preditivo</h1>
+      <p class="hero-sub">
+        Demonstração interativa do conceito PRÉVIA (desenvolvido em equipa na Pós-Graduação em IA Aplicada à Engenharia e Arquitetura): deslize a linha temporal <strong>4D (Semanas 1–12)</strong>, resolva ou simule <strong>restrições Look-Ahead</strong> sobre elementos IFC e inspecione as <strong>checklists preditivas de qualidade e segurança</strong>.
+      </p>
+    </header>
+
+    <div class="kpis tabular">
+      <div class="kpi">
+        <div class="kpi-l">Semana Atual (4D)</div>
+        <div class="kpi-v" id="k-wk">Semana 06 / 12</div>
+      </div>
+      <div class="kpi accent">
+        <div class="kpi-l">Índice Make-Ready (LPS)</div>
+        <div class="kpi-v" id="k-mr">75%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Restrições Ativas</div>
+        <div class="kpi-v" id="k-blk" style="color:var(--crimson)">1</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-l">Elementos IFC Concluídos</div>
+        <div class="kpi-v" id="k-done">3 / 6</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Modelo Isométrico IFC 4D · Estado por Disciplina &amp; Piso</h2>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:0.72rem;font-weight:800" class="tabular">SEMANA: <strong id="wk-lbl" style="color:var(--crimson)">6</strong></span>
+              <input type="range" id="wk-slider" min="1" max="12" value="6" oninput="render4D()" style="accent-color:var(--crimson);width:150px" />
+            </div>
+          </div>
+          <canvas id="bim-canvas" width="760" height="420"></canvas>
+          <div style="padding:10px 14px;display:flex;gap:12px;flex-wrap:wrap;font-size:0.73rem;background:var(--surface)">
+            <span><strong style="color:#15803d">■</strong> Concluído</span>
+            <span><strong style="color:#0284c7">■</strong> Look-Ahead Ativo</span>
+            <span><strong style="color:#e13b47">■</strong> Bloqueado c/ Restrição</span>
+            <span><strong style="color:#64748b">■</strong> Planeado Futuro</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Checklist Preditiva GenAI — <span id="chk-title" style="color:var(--crimson)">—</span></h2>
+          </div>
+          <div id="genai-box" style="padding:14px 16px;font-size:0.83rem"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Cronograma 4D &amp; Matriz de Restrições (Clique p/ Simular)</h2>
+        </div>
+        <div id="tasks-list"></div>
+      </div>
+    </div>
+
+    <footer>
+      <div><strong>PRÉVIA</strong> · Projeto de Equipa (EBPÓS — IA Aplicada à Engenharia e Arquitetura) · Código completo e Viewer IFC em TypeScript/Vite no GitHub.</div>
+      <div style="display:flex;gap:16px">
+        <a href="https://tiagojoaor.github.io/" style="color:var(--ink);font-weight:700;text-decoration:none">tiagojoaor.github.io</a>
+        <a href="https://github.com/TiagoJoaoR/PREVIA" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:none">GitHub / PREVIA ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const TASKS = [
+      { id: "IFC-FND-01", name: "Fundações & Ensoleiramento Geral", start: 1, end: 2, level: 0, blocked: false, constraint: "Projeto Geotécnico OK",
+        checks: ["Verificar cota de fundo de escavação e limpeza antes do betão de limpeza.", "Confirmar recobrimento mínimo de 50 mm nas armaduras inferiores das sapatas.", "Validar posicionamento de negativos MEP e ferros de espera de pilares."] },
+      { id: "IFC-EST-P1", name: "Pilares & Laje Betão Armado — Piso 1", start: 3, end: 4, level: 1, blocked: false, constraint: "Aço A500 NR Rececionado",
+        checks: ["Inspecionar escoramento, prumo de cofragens e estanquidade de juntas.", "Confirmar classe de exposição e guia de remessa do betão C30/37 S3.", "Garantir guarda-corpos periféricos definitivos/provisórios no bordo da laje."] },
+      { id: "IFC-EST-P2", name: "Pilares & Laje Betão Armado — Piso 2", start: 5, end: 6, level: 2, blocked: false, constraint: "Grua & Equipa Cofragem OK",
+        checks: ["Verificar resistência mínima de descofragem do piso inferior e reescoramento.", "Validar aberturas/coretes IFC de condutas AVAC antes da betonagem.", "Monitorizar previsão meteorológica 72h (cura húmida / proteção pluviosa)."] },
+      { id: "IFC-EST-P3", name: "Estrutura Cobertura & Platibandas — Piso 3", start: 6, end: 8, level: 3, blocked: true, constraint: "RESTRIÇÃO: Compatibilização Coretes AVAC",
+        checks: ["Resolver colisão IFC #14 entre viga V304 e conduta principal de extração.", "Confirmar pendentes de betonagem e cotas de embocaduras pluviais.", "Validar linhas de vida certificadas para trabalhos em cobertura."] },
+      { id: "IFC-ENV-01", name: "Envolvente Exterior, Caixilharia & ETICS", start: 8, end: 10, level: 4, blocked: false, constraint: "Amostra Fachada Aprovada",
+        checks: ["Verificar planeza do suporte e ensaio de arrancamento das buchas ETICS.", "Confirmar tratamento de pontes térmicas em ombreiras e peitoris.", "Inspecionar rufos e vedação estanque das caixilharias."] },
+      { id: "IFC-MEP-01", name: "Redes Técnicas MEP & Comissionamento", start: 9, end: 12, level: 5, blocked: false, constraint: "Quadros Elétricos Planeados",
+        checks: ["Executar ensaio de pressão hidráulica nas redes de águas antes de fechar tetos.", "Verificar selagens corta-fogo nas travessias de courettes técnicas.", "Validar etiquetagem as-built conforme parâmetros COBie/IFC."] }
+    ];
+
+    let SEL_IDX = 3;
+
+    function toggleBlock(idx, ev) {
+      ev.stopPropagation();
+      TASKS[idx].blocked = !TASKS[idx].blocked;
+      render4D();
+    }
+
+    function drawIsoSlab(ctx, cx, cy, w, d, h, fill, stroke) {
+      // Top face
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - d);
+      ctx.lineTo(cx + w, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx - w, cy);
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.8; ctx.stroke();
+
+      // Left face
+      ctx.beginPath();
+      ctx.moveTo(cx - w, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx, cy + d + h);
+      ctx.lineTo(cx - w, cy + h);
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.globalAlpha *= 0.82; ctx.fill(); ctx.globalAlpha = 1.0;
+      ctx.stroke();
+
+      // Right face
+      ctx.beginPath();
+      ctx.moveTo(cx + w, cy);
+      ctx.lineTo(cx, cy + d);
+      ctx.lineTo(cx, cy + d + h);
+      ctx.lineTo(cx + w, cy + h);
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.globalAlpha *= 0.68; ctx.fill(); ctx.globalAlpha = 1.0;
+      ctx.stroke();
+    }
+
+    function getStatus(t, wk) {
+      if (t.blocked) return "blocked";
+      if (wk > t.end) return "done";
+      if (wk >= t.start && wk <= t.end + 1) return "active";
+      return "plan";
+    }
+
+    function render4D() {
+      const wk = parseInt(document.getElementById("wk-slider").value, 10) || 6;
+      document.getElementById("wk-lbl").textContent = wk;
+      document.getElementById("k-wk").textContent = `Semana ${String(wk).padStart(2, "0")} / 12`;
+
+      const c = document.getElementById("bim-canvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Subtle architectural grid
+      ctx.strokeStyle = "rgba(148,163,184,0.14)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+      for (let y = 0; y < c.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+
+      const colors = {
+        done: ["#15803d", "#86efac"],
+        active: ["#0284c7", "#7dd3fc"],
+        blocked: ["#e13b47", "#fecdd3"],
+        plan: ["rgba(100,116,139,0.28)", "rgba(148,163,184,0.5)"]
+      };
+
+      let doneCnt = 0, blkCnt = 0, lookCnt = 0, readyCnt = 0;
+
+      TASKS.forEach((t, i) => {
+        const st = getStatus(t, wk);
+        if (st === "done") doneCnt++;
+        if (t.blocked) blkCnt++;
+        if (wk + 2 >= t.start && wk <= t.end) {
+          lookCnt++;
+          if (!t.blocked) readyCnt++;
+        }
+
+        const cx = 380;
+        const baseCy = 325 - i * 44;
+        const [fill, stroke] = colors[st];
+        const w = i === 0 ? 175 : i >= 4 ? 148 : 155;
+        const d = i === 0 ? 74 : 64;
+        const h = i === 0 ? 18 : 14;
+
+        // Draw columns for structural floors
+        if (i >= 1 && i <= 3 && st !== "plan") {
+          ctx.strokeStyle = stroke; ctx.lineWidth = 3;
+          [[-110, 0], [110, 0], [0, -45], [0, 45]].forEach(([dx, dy]) => {
+            ctx.beginPath(); ctx.moveTo(cx + dx, baseCy + dy + 14); ctx.lineTo(cx + dx, baseCy + dy + 44); ctx.stroke();
+          });
+        }
+        drawIsoSlab(ctx, cx, baseCy, w, d, h, fill, i === SEL_IDX ? "#ffffff" : stroke);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = (i === SEL_IDX ? "800" : "600") + " 11px Inter, sans-serif";
+        ctx.fillText(`${t.id} · S${t.start}-S${t.end}`, cx + w + 18, baseCy + 5);
+      });
+
+      const mr = lookCnt > 0 ? Math.round((readyCnt / lookCnt) * 100) : 100;
+      document.getElementById("k-mr").textContent = mr + "%";
+      document.getElementById("k-blk").textContent = blkCnt;
+      document.getElementById("k-done").textContent = `${doneCnt} / ${TASKS.length}`;
+
+      document.getElementById("tasks-list").innerHTML = TASKS.map((t, i) => {
+        const st = getStatus(t, wk);
+        const lbls = { done: "Concluído", active: "Look-Ahead", blocked: "Restrição Ativa", plan: "Planeado" };
+        return `
+          <div class="task-row ${i === SEL_IDX ? 'sel' : ''}" onclick="SEL_IDX=${i}; render4D();">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font-size:0.7rem;font-weight:800;color:var(--crimson)">${t.id} · Sem. ${t.start}–${t.end}</span>
+              <span class="badge ${st}">${lbls[st]}</span>
+            </div>
+            <div style="font-weight:800;margin:3px 0">${t.name}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px">
+              <span style="font-size:0.75rem;color:var(--muted)">${t.blocked ? '⚠ ' + t.constraint : '✓ Sem restrições impeditivas'}</span>
+              <button class="btn-sm" onclick="toggleBlock(${i}, event)">${t.blocked ? 'Libertar Restrição' : 'Simular Restrição'}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const sel = TASKS[SEL_IDX];
+      document.getElementById("chk-title").textContent = `${sel.id} (${sel.name})`;
+      document.getElementById("genai-box").innerHTML = `
+        <p style="margin:0 0 10px;color:var(--muted);font-size:0.79rem">Pontos críticos de verificação pré-execução gerados contextualmente a partir da classe IFC e janela Look-Ahead:</p>
+        ${sel.checks.map(ch => `
+          <label style="display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer">
+            <input type="checkbox" style="margin-top:3px;accent-color:var(--crimson)" />
+            <span>${ch}</span>
+          </label>
+        `).join("")}
+      `;
+    }
+
+    render4D();
+  </script>
+</body>
+</html>
